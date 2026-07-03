@@ -1,0 +1,108 @@
+# ─── Personal-by-default mixed dirs ───
+# These dirs accept both shared and personal artifacts.
+# Convention: ignore everything by default, opt-in via "!" lines below.
+
+# Daily journal: personal-only by default
+study/journal/*
+!study/journal/.gitkeep
+!study/journal/README.md
+
+# Meeting notes / one-off writeups: personal unless explicitly shared
+study/missives/*
+!study/missives/.gitkeep
+!study/missives/README.md
+!study/missives/*.shared.md
+!study/missives/*.shared.csv
+!study/missives/*.shared.txt
+!study/missives/*.shared.numbers
+
+# Missions (in-flight task notes): personal unless template/shared
+study/missions/*
+!study/missions/.gitkeep
+!study/missions/README.md
+!study/missions/mission-template.md
+!study/missions/*.shared.md
+!study/missions/bounties/
+
+# Bounties (sub-tasks under a mission): personal-only
+study/missions/bounties/*
+!study/missions/bounties/.gitkeep
+
+# TODO list: personal
+study/TODO.md
+
+# Corpus snippets: shared (no exclusion)
+
+# Observatory: queries/reports default to personal unless suffixed .shared
+observatory/queries/*
+!observatory/queries/.gitkeep
+!observatory/queries/README.md
+!observatory/queries/*.shared.sql
+
+observatory/reports/*
+!observatory/reports/.gitkeep
+!observatory/reports/README.md
+!observatory/reports/*.shared.csv
+!observatory/reports/*.shared.md
+
+# ─── Universal personal-file suffix convention ───
+# Use these anywhere in the tree for one-off personal files.
+*.local.*
+*.private.*
+
+# ─── Cursor workspace files (always personal — local paths) ───
+*.code-workspace
+
+# ─── Claude Code runtime caches (project-level .claude/ dirs) ───
+# Written by `claude` itself; never useful in source control. Applies to any
+# .claude/ in the tree EXCEPT environment/.claude/ which has its own whitelist
+# block below (it's symlinked from ~/.claude and needs stricter handling).
+**/.claude/projects/
+**/.claude/sessions/
+**/.claude/file-history/
+**/.claude/telemetry/
+**/.claude/shell-snapshots/
+**/.claude/todos/
+**/.claude/tasks/
+**/.claude/paste-cache/
+**/.claude/cache/
+**/.claude/backups/
+**/.claude/session-env/
+**/.claude/notifications/
+**/.claude/downloads/
+**/.claude/debug/
+**/.claude/statsig/
+**/.claude/plugins/
+**/.claude/history.jsonl
+**/.claude/stats-cache.json
+**/.claude/policy-limits.json
+**/.claude/marketplace-instrumentation-hooks/
+**/.claude/settings.json.backup-*
+
+# ─── environment/.claude/ (whitelist — symlinked to ~/.claude) ───
+# Claude Code writes runtime files into this tree constantly because it's the
+# home dir. Blacklisting each new artifact is whack-a-mole, so ignore the whole
+# dir and opt-in via "!" lines for files we author by hand.
+environment/.claude/*
+!environment/.claude/settings.json
+!environment/.claude/statusline-command.sh
+!environment/.claude/rules/
+
+# ─── Personal env file (sourced from environment/shell/zshrc.local) ───
+environment/.env
+
+# ─── Per-project workflow scaffold symlinks (personal scratch space) ───
+# No-slash form so it also ignores the symlink itself, not just a real dir.
+.ai/plans
+.ai/research
+
+# ─── Beads / Dolt internals ───
+.dolt/
+*.db
+.beads-credential-key
+
+# ─── OS / editor noise ───
+.DS_Store
+*.swp
+*.swo
+.beads/
