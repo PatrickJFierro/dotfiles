@@ -35,14 +35,38 @@ Silver Searcher
 # Layout
 
 Tool configs live under `environment/` (nvim, tmux, shell, git, ghostty/iTerm,
-ranger, tridactyl, fonts, bin scripts, and a global `.claude/` config). Run
-`environment/install.sh` to symlink everything into place — it's idempotent,
-backs up any pre-existing non-symlink files, and OS-gates macOS-only pieces
-(iTerm/ghostty, `/opt/homebrew` paths) so it also loads cleanly on Linux.
+ranger, tridactyl, fonts, bin scripts, and a global `.claude/` config).
 
 `study/` and `observatory/` are personal-by-default working directories
 (journal notes, in-flight mission/task context, saved queries, reports) — see
 their own READMEs and § Conventions below.
+
+# Install
+
+```sh
+git clone https://github.com/PatrickJFierro/dotfiles.git
+cd dotfiles
+./environment/install.sh
+```
+
+Re-running is safe and idempotent: existing symlinks are replaced, any
+pre-existing non-symlink file at a target path is backed up to
+`<path>.backup.<timestamp>` first, and steps that are already done (tpm
+clone, vim-plug, the `~/.zshrc` source line, etc.) are skipped. After the
+first run, open `~/.zshrc` and delete any custom lines that now live in
+`environment/shell/zshrc.local` so they don't run twice, then
+`source ~/.zshrc` (or restart the shell).
+
+**macOS**: installs the iTerm dynamic profile, ghostty config, and fonts into
+`~/Library/Fonts`; run `brew bundle install --file=environment/Brewfile` for
+the Homebrew formulas the macOS shell branch expects (autoenv, chruby, grc,
+zsh-autosuggestions, zsh-syntax-highlighting, forgit, mysql-client, etc.).
+
+**Linux**: iTerm/ghostty/Homebrew-path steps are skipped cleanly (OS-gated on
+`$OSTYPE`); fonts install to `~/.fonts` instead. The shell config falls back
+to an oh-my-zsh/agnoster setup — install the equivalent packages via your
+distro's package manager (oh-my-zsh, zplug, colorls, fzf, zsh-autosuggestions,
+zsh-syntax-highlighting) since there's no scripted Linux package install yet.
 
 # Per-project Claude workflow scaffold
 
