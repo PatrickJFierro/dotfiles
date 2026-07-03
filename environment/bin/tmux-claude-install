@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Decorate tokyo-night's window-status-format with the Claude needs-input
+# indicator. Idempotent — only injects if the wrapper isn't already present.
+# Injection point: right after '#W ' (window name + trailing space) so the
+# icon-call sits flush against the next #[bg=default,...] directive in the
+# format. This avoids a literal space rendering on the wrong bg between our
+# badge and the trailing separator (which differs between active/inactive).
+# Called from tmux.conf via `run-shell '~/bin/tmux-claude-install'`.
+set -eu
+
+inject() {
+  local opt="$1"
+  local fmt
+  fmt=$(tmux show-window-options -gv "$opt" 2>/dev/null || true)
+  case "$fmt" in
+    *tmux-claude-flag*) return 0 ;;
+  esac
+  [ -z "$fmt" ] && return 0
+  local new_fmt
+  new_fmt=$(printf '%s' "$fmt" | sed "s|#W |&#(~/bin/tmux-claude-flag #{window_id})|")
+  tmux set-window-option -g "$opt" "$new_fmt"
+}
+
+inject window-status-format
+inject window-status-current-format

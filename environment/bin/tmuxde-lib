@@ -1,0 +1,27 @@
+#!/bin/sh
+# Layout helpers shared by tmuxde and tmuxde-reset.
+# Sourced, not executed.
+
+# tmuxde_layout_home <initial_pane_id> <dir>
+# Builds the home window: left column has 3 stacked shells; right column
+# splits into gtop on top and a shell on bottom.
+tmuxde_layout_home() {
+    pane="$1"
+    dir="$2"
+    right=$(tmux split-window -P -F '#{pane_id}' -t "$pane" -h -l 35% -c "$dir")
+    tmux split-window -t "$pane" -v -l 34% -c "$dir"
+    tmux split-window -t "$pane" -v -l 50% -c "$dir"
+    tmux split-window -t "$right" -v -c "$dir"
+    tmux send-keys -t "$right" "gtop" Enter
+}
+
+# tmuxde_layout_project <initial_pane_id> <dir>
+# Builds a project window: left half is a shell, right half splits into a small
+# top shell (~25%) and a larger bottom shell (~75%).
+tmuxde_layout_project() {
+    pane="$1"
+    dir="$2"
+    right=$(tmux split-window -P -F '#{pane_id}' -t "$pane" -h -l 50% -c "$dir")
+    tmux split-window -t "$right" -v -b -l 25% -c "$dir"
+    tmux select-pane -t "$right"
+}

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Print a tmux-format summary of how many windows are currently awaiting input.
+# Empty when nothing is flagged.
+DIR="$HOME/.claude/notifications"
+COUNT=$(ls -1 "$DIR"/@*.flag 2>/dev/null | wc -l | tr -d ' ')
+if [ -n "$COUNT" ] && [ "$COUNT" -gt 0 ]; then
+  printf '#[fg=#f7768e,bold]\xe2\x9a\xa0 %s #[default]' "$COUNT"
+fi

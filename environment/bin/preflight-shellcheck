@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v shellcheck >/dev/null 2>&1; then
+  echo "shellcheck not installed — brew install shellcheck" >&2
+  exit 2
+fi
+
+ENV_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." &>/dev/null && pwd)"
+
+mapfile -t TARGETS < <(
+  find "$ENV_DIR/bin" -type f -perm -u+x -not -name '*.md' 2>/dev/null
+  find "$ENV_DIR" -maxdepth 1 -type f -name 'install.sh' 2>/dev/null
+)
+
+shellcheck --shell=bash --severity=warning "${TARGETS[@]}"
+echo "✓ shellcheck clean (${#TARGETS[@]} files)"

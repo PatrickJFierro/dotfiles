@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# Check if nvim is available in the PATH
+if command -v nvim &> /dev/null; then
+    # If nvim is found, execute nvim with all arguments
+    exec nvim "$@"
+else
+    # If nvim is not found, execute vim with all arguments
+    exec vim "$@"
+fi

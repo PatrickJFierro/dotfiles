@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Diagnostic for the tmux Claude needs-input indicator. Run from any shell
+# (preferably inside tmux) to print state and run sanity checks.
+ISSUES=()
+
+section() { printf '\n=== %s ===\n' "$1"; }
+
+section "Symlinks"
+for s in tmux-claude-flag tmux-claude-install tmux-claude-hook tmux-claude-summary tmux-claude-doctor claude-direct claude-sandbox; do
+  link="$HOME/bin/$s"
+  if [ -L "$link" ]; then
+    printf '  ✓ %s → %s\n' "$s" "$(readlink "$link")"
+  else
+    printf '  ✗ %s missing\n' "$s"
+    ISSUES+=("symlink-missing:$s")
+  fi
+done
+
+section "Env (current shell)"
+printf '  CLAUDE_TMUX_WINDOW_ID = %q\n' "${CLAUDE_TMUX_WINDOW_ID:-}"
+printf '  TMUX                  = %q\n' "${TMUX:-}"
+
+section "settings.json hooks"
+SETTINGS="$HOME/.claude/settings.json"
+if [ -e "$SETTINGS" ]; then
+  for hook in Notification UserPromptSubmit Stop; do
+    cmd=$(jq -r ".hooks.${hook}[0].hooks[0].command // \"(unset)\"" "$SETTINGS" 2>/dev/null)
+    printf '  %-17s %s\n' "$hook:" "$cmd"
+    case "$cmd" in
+      *tmux-claude-hook*) ;;
+      "(unset)") ISSUES+=("hook-missing:$hook") ;;
+      *)        ISSUES+=("hook-not-routed:$hook") ;;
+    esac
+  done
+else
+  printf '  ✗ settings.json missing at %s\n' "$SETTINGS"
+  ISSUES+=("settings-missing")
+fi
+
+section "tmux options (if in tmux)"
+if [ -n "${TMUX:-}" ]; then
+  for opt in @claude-indicator-glyph @claude-indicator-fg @claude-indicator-age-threshold; do
+    val=$(tmux show-options -gv "$opt" 2>/dev/null)
+    printf '  %-37s %s\n' "$opt" "${val:-(default)}"
+  done
+  fmt=$(tmux show-window-options -gv window-status-format 2>/dev/null | head -c 100)
+  printf '  window-status-format             %s...\n' "$fmt"
+  case "$fmt" in
+    *tmux-claude-flag*) ;;
+    *) ISSUES+=("format-not-decorated") ;;
+  esac
+else
+  printf '  (not in a tmux session — skipping)\n'
+fi
+
+section "Flag files"
+DIR="$HOME/.claude/notifications"
+if [ -d "$DIR" ]; then
+  found=0
+  for f in "$DIR"/@*.flag; do
+    [ -e "$f" ] || continue
+    found=1
+    name=$(basename "$f" .flag)
+    if [ -s "$f" ]; then
+      read ts pid < "$f"
+      age=$(( $(date +%s) - ts ))
+      alive="dead"
+      kill -0 "$pid" 2>/dev/null && alive="alive"
+      printf '  %s   ts=%s age=%ss pid=%s (%s)\n' "$name" "$ts" "$age" "$pid" "$alive"
+      [ "$alive" = "dead" ] && ISSUES+=("orphan-flag:$name")
+    else
+      printf '  %s   (legacy zero-byte)\n' "$name"
+    fi
+  done
+  [ "$found" = "0" ] && printf '  (no flags)\n'
+else
+  printf '  (notifications dir missing)\n'
+fi
+
+section "Recent log (last 10 lines)"
+LOG="$DIR/.log"
+if [ -e "$LOG" ]; then
+  tail -n 10 "$LOG" | sed 's/^/  /'
+else
+  printf '  (no log yet)\n'
+fi
+
+section "Summary"
+if [ "${#ISSUES[@]}" -eq 0 ]; then
+  printf '  ✓ all checks passed\n'
+  exit 0
+fi
+printf '  ✗ issues detected:\n'
+for i in "${ISSUES[@]}"; do printf '    - %s\n' "$i"; done
+exit 1

@@ -1,0 +1,43 @@
+#!/bin/sh
+# Reset the current tmux window to its default tmuxde layout, in place.
+# Kills every other pane in the current window, then rebuilds the layout
+# the way tmuxde would for a freshly created window of this index.
+
+set -e
+
+if [ -z "$TMUX" ]; then
+    echo "tmuxde-reset: must be run inside a tmux session" >&2
+    exit 1
+fi
+
+# shellcheck source=tmuxde-lib
+. "$(dirname "$(readlink -f "$0")")/tmuxde-lib"
+
+session=$(tmux display-message -p '#S')
+win_index=$(tmux display-message -p '#I')
+start_dir=$(tmux show-options -wv -q -t "${session}:${win_index}" @start-dir)
+
+if [ -z "$start_dir" ]; then
+    echo "tmuxde-reset: no @start-dir on this window — was it created by tmuxde?" >&2
+    exit 1
+fi
+
+if [ "$win_index" = "0" ]; then
+    layout=home
+else
+    layout=project
+fi
+
+# Kill every other pane in this window; the survivor is the pane running this script.
+tmux kill-pane -a -t "$TMUX_PANE"
+
+# Queue a cd back to start_dir for the survivor's shell. send-keys returns
+# immediately; the keystrokes are processed once this script exits and the shell
+# resumes its prompt.
+tmux send-keys -t "$TMUX_PANE" " cd '$start_dir' && clear" Enter
+
+if [ "$layout" = "home" ]; then
+    tmuxde_layout_home "$TMUX_PANE" "$start_dir"
+else
+    tmuxde_layout_project "$TMUX_PANE" "$start_dir"
+fi

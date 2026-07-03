@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Launch Claude Code with the current tmux window_id exported so per-window
+# notification hooks can key on it. On exit (including signals), clean up any
+# lingering needs-input flag for this window — covers the case where Claude
+# exits before the Stop hook can fire (e.g. terminal closed, process killed).
+set -euo pipefail
+
+WID=""
+if [ -n "${TMUX:-}" ]; then
+  WID=$(tmux display -p '#{window_id}' 2>/dev/null || true)
+fi
+
+cleanup() {
+  [ -n "$WID" ] && rm -f "$HOME/.claude/notifications/${WID}.flag"
+}
+trap cleanup EXIT
+
+env CLAUDE_TMUX_WINDOW_ID="$WID" claude "$@"

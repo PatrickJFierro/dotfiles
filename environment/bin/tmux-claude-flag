@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Render the Claude needs-input indicator for a tmux window.
+# Output styling lives between #[bg=...] and tokyo-night's bg-default directive
+# (injection point is after '#W ' in window-status-format), so we set fg only
+# and rely on inherited section bg.
+#
+# Flag file format: '<unix_timestamp> <pid>\n' (zero-byte legacy supported).
+# Self-heals: removes the flag if its PID is no longer alive.
+#
+# Customization via tmux user options (defaults in parens):
+#   @claude-indicator-glyph         (*)
+#   @claude-indicator-fg            (#ffffff)
+#   @claude-indicator-age-threshold (60 — seconds before age suffix appears)
+#
+# Usage: tmux-claude-flag <window_id>
+WID="${1:-}"
+[ -z "$WID" ] && exit 0
+FLAG="$HOME/.claude/notifications/${WID}.flag"
+[ -e "$FLAG" ] || exit 0
+
+TS=""
+PID=""
+if [ -s "$FLAG" ]; then
+  read TS PID < "$FLAG" 2>/dev/null || true
+fi
+
+# Self-heal: dead PID -> remove flag, render nothing
+if [ -n "$PID" ] && ! kill -0 "$PID" 2>/dev/null; then
+  rm -f "$FLAG" 2>/dev/null
+  exit 0
+fi
+
+# Read user options with defaults
+GLYPH=$(tmux show-options -gv @claude-indicator-glyph 2>/dev/null)
+[ -z "$GLYPH" ] && GLYPH='*'
+FG=$(tmux show-options -gv @claude-indicator-fg 2>/dev/null)
+[ -z "$FG" ] && FG='#ffffff'
+THRESHOLD=$(tmux show-options -gv @claude-indicator-age-threshold 2>/dev/null)
+[ -z "$THRESHOLD" ] && THRESHOLD=60
+
+# Compute age suffix when timestamp present and aged
+AGE_SUFFIX=""
+if [ -n "$TS" ]; then
+  NOW=$(date +%s)
+  AGE=$((NOW - TS))
+  if [ "$AGE" -ge "$THRESHOLD" ]; then
+    if [ "$AGE" -lt 3600 ]; then
+      AGE_SUFFIX=" $((AGE / 60))m"
+    else
+      AGE_SUFFIX=" $((AGE / 3600))h"
+    fi
+  fi
+fi
+
+printf '#[fg=%s,bold]%s%s#[default]' "$FG" "$GLYPH" "$AGE_SUFFIX"

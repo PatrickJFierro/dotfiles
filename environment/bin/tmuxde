@@ -1,0 +1,74 @@
+#!/bin/sh
+
+# Belt-and-suspenders: wipe stale Claude needs-input flags on fresh tmux
+# startup. The launcher wrappers' EXIT trap handles graceful shutdowns; this
+# catches the SIGKILL / system-crash cases where the trap couldn't fire.
+rm -f "$HOME/.claude/notifications/"@*.flag 2>/dev/null
+
+if tmux has-session -t "DE" 2>/dev/null; then
+    tmux -2 attach-session -t "DE"
+    exit 0
+fi
+
+script_dir=$(dirname "$(readlink -f "$0")")
+
+# shellcheck disable=SC1091
+. "$script_dir/tmuxde-lib"
+
+# Project root used for repo lookups + scratch windows. Override per-machine
+# with DOTFILES_PROJECT_ROOT; defaults to $HOME.
+PROJECT_ROOT="${DOTFILES_PROJECT_ROOT:-$HOME}"
+REPOS_TSV="$script_dir/../shell/repos.tsv"
+
+# lookup_repo <abbrev> -- prints absolute path or exits non-zero.
+lookup_repo() {
+    rel=$(awk -F'\t' -v q="$1" '!/^#/ && NF>=2 && $1==q {print $2; exit}' "$REPOS_TSV")
+    [ -n "$rel" ] || { echo "tmuxde: unknown repo abbrev '$1' (not in $REPOS_TSV)" >&2; return 1; }
+    printf '%s\n' "$PROJECT_ROOT/$rel"
+}
+
+session_started=
+
+add_window() {
+    name="$1"
+    dir="$2"
+    layout="$3"
+    if [ -z "$session_started" ]; then
+        pane=$(tmux new-session -d -P -F '#{pane_id}' -s "DE" -n "$name" -c "$dir" -x- -y-)
+        session_started=1
+    else
+        pane=$(tmux new-window -P -F '#{pane_id}' -t "DE" -n "$name" -c "$dir")
+    fi
+    tmux set-option -w -t "DE:$name" @start-dir "$dir"
+    if [ "$layout" = "home" ]; then
+        tmuxde_layout_home "$pane" "$dir"
+    else
+        tmuxde_layout_project "$pane" "$dir"
+    fi
+}
+
+# Startup workspace derived from repos.tsv column 3 (startup_order), if a
+# registry file is present. repos.tsv is a per-machine file, not tracked in
+# this repo, so this is a no-op (no repo windows beyond scratch, below) unless
+# you create one at $script_dir/../shell/repos.tsv.
+STARTUP_REPOS=""
+if [ -f "$REPOS_TSV" ]; then
+    STARTUP_REPOS=$(awk -F'\t' '!/^#/ && NF>=3 && $3 != "" {print $3 "\t" $1}' "$REPOS_TSV" \
+        | sort -k1,1n \
+        | awk -F'\t' '{print $2}' \
+        | tr '\n' ' ')
+fi
+
+add_window "~" "$HOME" home
+for abbrev in $STARTUP_REPOS; do
+    dir=$(lookup_repo "$abbrev") || exit 1
+    add_window "$abbrev" "$dir" project
+done
+
+# Scratch windows for ad-hoc work.
+for n in 1 2 3 4 5; do
+    add_window "scratch-$n" "$PROJECT_ROOT" project
+done
+
+tmux select-window -t "DE:0"
+tmux -2 attach-session -t "DE"
