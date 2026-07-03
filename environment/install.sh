@@ -205,6 +205,44 @@ else
   action warn "$NEW_CLAUDE not present — skipping ~/.claude link"
 fi
 
+DOTFILES_ROOT="$(cd "$ENV_DIR/.." && pwd)"
+DOTFILES_NAME="$(basename "$DOTFILES_ROOT")"
+
+# link_own_ai_path <name>: ensure .ai/<name> (in this repo) is a symlink to
+# flightdeck/<this-repo>/<name>. Creates the target dir if missing. If the
+# link path is a non-empty real dir, warns instead of clobbering — user must
+# move the contents manually and re-run. Mirrors link-flightdeck.sh's per-repo
+# wiring, but for this repo itself (which link-flightdeck.sh skips).
+link_own_ai_path() {
+  local name="$1"
+  local target="$DOTFILES_ROOT/flightdeck/$DOTFILES_NAME/$name"
+  local link="$DOTFILES_ROOT/.ai/$name"
+  local relative="../flightdeck/$DOTFILES_NAME/$name"
+
+  header ".ai/$name → flightdeck/$DOTFILES_NAME/$name"
+  mkdir -p "$target"
+  mkdir -p "$(dirname "$link")"
+  if [ -L "$link" ]; then
+    action skip "already linked"
+    n_skipped=$((n_skipped+1))
+  elif [ -d "$link" ] && [ -z "$(find "$link" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]; then
+    rmdir "$link"
+    ln -s "$relative" "$link"
+    action link "$link" "$relative"
+    n_links=$((n_links+1))
+  elif [ -d "$link" ]; then
+    action warn "$link is a non-empty directory; not converting to symlink"
+    action note "manually move its contents to $target, then re-run"
+  else
+    ln -s "$relative" "$link"
+    action link "$link" "$relative"
+    n_links=$((n_links+1))
+  fi
+}
+
+link_own_ai_path plans
+link_own_ai_path research
+
 header "source zshrc.local from ~/.zshrc"
 ZSHRC_LOCAL="$ENV_DIR/shell/zshrc.local"
 if grep -Fq "$ZSHRC_LOCAL" "$HOME/.zshrc" 2>/dev/null; then
