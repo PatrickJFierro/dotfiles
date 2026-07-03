@@ -1,0 +1,77 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bd *)",
+      "Bash(jq *)",
+      "Bash(playwright *)",
+      "mcp__playwright"
+    ]
+  },
+  "model": "opus[1m]",
+  "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bd prime"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bd prime"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_TMUX_WINDOW_ID\" ] && mkdir -p ~/.claude/notifications && touch ~/.claude/notifications/${CLAUDE_TMUX_WINDOW_ID}.flag; terminal-notifier -title 'Claude Code' -message 'Needs your input' -sound Ping 2>/dev/null; true"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_TMUX_WINDOW_ID\" ] && rm -f ~/.claude/notifications/${CLAUDE_TMUX_WINDOW_ID}.flag; true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_TMUX_WINDOW_ID\" ] && mkdir -p ~/.claude/notifications && touch ~/.claude/notifications/${CLAUDE_TMUX_WINDOW_ID}.flag; true"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline-command.sh",
+    "padding": 2
+  },
+  "enabledPlugins": {
+    "ruby-lsp@claude-plugins-official": true
+  },
+  "skipDangerousModePermissionPrompt": true
+}
