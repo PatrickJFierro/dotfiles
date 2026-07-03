@@ -1,0 +1,69 @@
+# Ghostty configuration — replicates the "sgrastar" iTerm2 dynamic profile
+# (see ../iterm/profile.json). Symlinked to ~/.config/ghostty/config by install.sh.
+#
+# Ghostty reads this file automatically on macOS (XDG path). Reload in a running
+# window with ⌘⇧, or `Ghostty > Reload Configuration`.
+
+# ── Font ──────────────────────────────────────────────────────────────────
+# iTerm "Normal Font": JetBrainsMonoNF-SemiBold 11
+font-family = "JetBrainsMono Nerd Font"
+font-style = SemiBold
+font-size = 11
+
+# ── Core colors ───────────────────────────────────────────────────────────
+# iTerm Foreground / Background / Cursor / Selection colors.
+background = #000000
+foreground = #bbbbbb
+cursor-color = #bbbbbb
+cursor-text = #ffffff
+selection-background = #b5d5ff
+selection-foreground = #000000
+
+# iTerm "Blinking Cursor": false
+cursor-style = block
+cursor-style-blink = false
+
+# ── ANSI palette ────────────────────────────────────────────────────────────
+# Translated component-for-component from the iTerm "Ansi N Color" entries.
+palette = 0=#000000
+palette = 1=#00bb00
+palette = 2=#bb0000
+palette = 3=#bbbb00
+palette = 4=#0000bb
+palette = 5=#bb00bb
+palette = 6=#00bbbb
+palette = 7=#bbbbbb
+palette = 8=#555555
+palette = 9=#ff5555
+palette = 10=#55ff55
+palette = 11=#ffff55
+palette = 12=#5555ff
+palette = 13=#ff55ff
+palette = 14=#55ffff
+palette = 15=#ffffff
+
+# ── Background image ──────────────────────────────────────────────────────
+# iTerm background image + "Blend" 0.25 (image shown at ~25% strength).
+# Requires Ghostty >= 1.2. Opacity approximates the iTerm blend value.
+background-image = /Users/patrickfierro/Pictures/street_in_the_rain.jpg
+background-image-fit = cover
+background-image-opacity = 0.25
+
+# ── Window ────────────────────────────────────────────────────────────────
+# iTerm "Columns" 80 x "Rows" 25 (initial size, in cells).
+window-width = 80
+window-height = 25
+
+# iTerm "Prompt Before Closing 2": false
+confirm-close-surface = false
+
+# ── Keyboard ──────────────────────────────────────────────────────────────
+# iTerm left option "Esc+" (2) / right option "Normal" (0) → left acts as Alt.
+macos-option-as-alt = left
+
+# ── Terminal ──────────────────────────────────────────────────────────────
+# iTerm "Terminal Type": xterm-256color
+term = xterm-256color
+
+# Note: iTerm "Scrollback Lines" 10000 has no line-based equivalent — Ghostty's
+# scrollback-limit is measured in bytes and defaults high enough to cover it.
