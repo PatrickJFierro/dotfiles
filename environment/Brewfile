@@ -1,0 +1,27 @@
+# Homebrew dependencies for sgrastar/environment.
+# Check: brew bundle check --file=environment/Brewfile
+# Install: brew bundle install --file=environment/Brewfile
+
+# ---------- shell ----------
+brew "autoenv"               # per-directory .env activation; sourced in zshrc.local
+brew "direnv"                # shell env loader; eval'd in zshrc.local
+brew "grc"                   # generic colouriser for command output; sourced in zshrc.local (ls left to colorls)
+brew "git-delta"             # syntax-highlighting git pager; configured as core.pager in ~/env/etc/git/general-config
+brew "forgit"                # fzf-driven git helpers; sourced in zshrc.local
+brew "fzf"                   # fuzzy finder; used by nvim and shell helpers
+brew "zsh-autosuggestions"   # fish-style command suggestions; sourced in zshrc.local
+brew "zsh-syntax-highlighting"  # inline syntax coloring; sourced in zshrc.local (must load last)
+
+# ---------- runtime version managers ----------
+brew "chruby"           # Ruby switcher; sourced in zshrc.local
+brew "pyenv"            # Python version management; initialized in zshrc.local
+brew "pyenv-virtualenv" # virtualenv support for pyenv
+brew "rbenv"            # Ruby version management; initialized in zshrc.local
+
+# ---------- languages / runtimes ----------
+brew "mysql-client"     # MySQL CLI tools; on PATH in zshrc.local
+
+# ---------- dev tools ----------
+brew "fswatch"          # file-event monitor; powers cross-pane prompt refresh in zshrc.local
+brew "shellcheck"       # shell script linter; used by environment/bin/preflight-shellcheck
+brew "tree-sitter-cli"  # tree-sitter CLI; required by nvim-treesitter for :TSInstall/:TSUpdate
