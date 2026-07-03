@@ -1,4 +1,4 @@
-# Ghostty configuration — replicates the "sgrastar" iTerm2 dynamic profile
+# Ghostty configuration — replicates the iTerm2 dynamic profile below
 # (see ../iterm/profile.json). Symlinked to ~/.config/ghostty/config by install.sh.
 #
 # Ghostty reads this file automatically on macOS (XDG path). Reload in a running

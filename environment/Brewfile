@@ -1,4 +1,4 @@
-# Homebrew dependencies for sgrastar/environment.
+# Homebrew dependencies for dotfiles/environment.
 # Check: brew bundle check --file=environment/Brewfile
 # Install: brew bundle install --file=environment/Brewfile
 
